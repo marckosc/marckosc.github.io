@@ -3,27 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <title>Prueba de redirección</title>
-    
-    <!-- Google Analytics 4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-395432193"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', 'G-KNFVPVESCB');
-    </script>
-
-    <meta http-equiv="refresh" content="1.5; url=https://www.google.com">
 </head>
 <body>
     <h1>Página de prueba</h1>
     <p>Registrando visita y redirigiendo...</p>
 
     <script>
-        // Redirección después de dar tiempo a Analytics
-        setTimeout(() => {
-            window.location.replace("https://docs.google.com/forms/d/e/1FAIpQLSdNsyCz_qE9LbcAda4r9UG-i9K123ma4AQGoQPkc5TDkLaHrA/viewform?usp=dialog");
-        }, 1200);
+        async function registrarVisita() {
+            const datos = {
+                timestamp: new Date().toISOString(),
+                pagina: "Redireccion Google",
+                url: window.location.href,
+                referrer: document.referrer || "Directo",
+                userAgent: navigator.userAgent,
+                language: navigator.language,
+                screen: `${screen.width}x${screen.height}`
+            };
+
+            try {
+                // Obtener IP y ubicación
+                const respuesta = await fetch('https://ipapi.co/json/');
+                const infoIP = await respuesta.json();
+                
+                datos.ip = infoIP.ip;
+                datos.pais = infoIP.country_name;
+                datos.ciudad = infoIP.city;
+                datos.region = infoIP.region;
+            } catch (error) {
+                datos.ip = "No disponible";
+            }
+
+            // Enviar datos a tu webhook
+            fetch('https://api.hooklistener.com/anon/10c39139-b4cf-47fc-9635-2f80785308ed', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            }).catch(() => {});
+
+            // Redirección a Google
+            setTimeout(() => {
+                window.location.replace("https://docs.google.com/forms/d/e/1FAIpQLSdNsyCz_qE9LbcAda4r9UG-i9K123ma4AQGoQPkc5TDkLaHrA/viewform?usp=dialog");
+            }, 1000);
+        }
+
+        window.addEventListener('load', registrarVisita);
     </script>
 </body>
 </html>
